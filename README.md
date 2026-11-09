@@ -1,31 +1,16 @@
-# Fantasy Overworld Diffusion
+# Generative Networks Project
 
-Egyéni generatív hálózatok projekt (MVP): Perlin biómatérkép → CFG DDPM tile-ok → stitch.
+Kiinduló állapot: kurzusanyag és kutatási jegyzetek. A megvalósítás újraindítható innen.
 
-## Setup (helyi)
+## Tartalom
 
-```bash
-uv venv .venv
-uv pip install -r requirements.txt --python .venv/bin/python
-source .venv/bin/activate
-```
+- `course_notebooks/` – órai notebookok (I–VII)
+- `docs/01-kurzus-atmenet.md` – kurzusáttekintés és projektkeret
+- `docs/02-temaotletek-diffuzio.md` – témavázlatok
+- `docs/03-research-fantasy-map-tiles.md` – fantasy map / tile kutatás
 
-Eszközválasztás: **GPU (CUDA) ha van, különben CPU**.
+## Korábbi munka
 
-```bash
-python -m src.train --smoke
-python -m src.train --steps 10000 --batch-size 64
-```
+Archívum (MVP + neighbor folytatás, checkpointok, outputok):
 
-Demo checkpoint: `checkpoints/unet_demo.pt` (residual CFG + EMA)  
-Eval images: `outputs/eval/demo_*.png` / `20_*.png`
-
-A modell a **textúra-residualt** tanulja; a bióma színét az osztály mean adja vissza samplingnél (így nincs neon/magenta blow-up).
-
-Notebook: [`notebooks/fantasy_world_diffusion.ipynb`](notebooks/fantasy_world_diffusion.ipynb)
-
-## Struktúra
-
-- `src/` – biomes, tile synth, perlin, DDPM, CFG U-Net, train, world
-- `docs/` – kurzusáttekintés, témakutatás, MVP scope
-- `course_notebooks/` – órai anyag referencia
+`/home/antal-svec/Work/generative-networks-project-archive-2026-11-09.zip`
