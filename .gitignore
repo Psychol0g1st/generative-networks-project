@@ -7,3 +7,6 @@ checkpoints/
 outputs/
 *.pt
 .DS_Store
+notebooks/data/
+notebooks/*_out.ipynb
+runs/
