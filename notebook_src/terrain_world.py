@@ -1759,42 +1759,38 @@ if IN_COLAB:
 # | `highland_inland_sea` | `1184×1568` (`181×240 km`) | 530.2 s (~8.8 p) | **1.000** / 4.372 | 33.44% | 612.3 km / 30 tó | **100.0% / 100.0%** |
 
 # %% [markdown]
-# ### 13.1) Tanítási görbe, spektrális hűség, CFG-érzékenység és generált minták
-# Sorrendben: `loss.png`, `psd.png`, `cfg_sweep.png`, `generated_samples.png`.
-
-# %%
-# EMBED_OUTPUT: loss.png
-# EMBED_OUTPUT: psd.png
-# EMBED_OUTPUT: cfg_sweep.png
-# EMBED_OUTPUT: generated_samples.png
-from IPython.display import Image as IPyImage, display
-
-for _img in ("loss.png", "psd.png", "cfg_sweep.png", "generated_samples.png"):
-    _p = OUT / _img
-    if _p.exists():
-        display(IPyImage(filename=str(_p)))
+# ### 13.1) Tanítási görbe, spektrális hűség, CFG-érzékenység és generált minták (`full-hd v3`)
+# Az alábbi ábrák fixen a `full-hd v3` (30 000 lépéses) futásból származnak, így egy gyors `"smoke"` tesztfutás sem írja felül őket.
+#
+# #### Tanítási loss (`loss.png`)
+# ![Tanítási loss görbe (full-hd v3)](https://raw.githubusercontent.com/Psychol0g1st/generative-networks-project/master/docs/results_v3/loss.png)
+#
+# #### Radiális teljesítményspektrum (`psd.png`)
+# ![Radiális PSD (full-hd v3)](https://raw.githubusercontent.com/Psychol0g1st/generative-networks-project/master/docs/results_v3/psd.png)
+#
+# #### CFG-érzékenységi sweep (`cfg_sweep.png`)
+# ![CFG sweep (full-hd v3)](https://raw.githubusercontent.com/Psychol0g1st/generative-networks-project/master/docs/results_v3/cfg_sweep.png)
+#
+# #### Generált terep-ablakok osztályonként (`generated_samples.png`)
+# ![Generált minták (full-hd v3)](https://raw.githubusercontent.com/Psychol0g1st/generative-networks-project/master/docs/results_v3/generated_samples.png)
 
 # %% [markdown]
-# ### 13.2) Generált világok, MultiDiffusion mérföldkövek és hidrológiai ellenőrzés
-# Sorrendben: `got_continent` (6 paneles áttekintő, MultiDiffusion lépések, vízgyűjtő-diagnosztika), majd `twin_continents`, `archipelago` és `highland_inland_sea` atlasz nézetei.
-
-# %%
-# EMBED_OUTPUT: worlds/got_continent/world.png
-# EMBED_OUTPUT: worlds/got_continent/world_diffusion_steps.png
-# EMBED_OUTPUT: worlds/got_continent/world_hydrology.png
-# EMBED_OUTPUT: worlds/twin_continents/world_atlas.png
-# EMBED_OUTPUT: worlds/archipelago/world_atlas.png
-# EMBED_OUTPUT: worlds/highland_inland_sea/world_atlas.png
-from IPython.display import Image as IPyImage, display
-
-for _img in (
-    "worlds/got_continent/world.png",
-    "worlds/got_continent/world_diffusion_steps.png",
-    "worlds/got_continent/world_hydrology.png",
-    "worlds/twin_continents/world_atlas.png",
-    "worlds/archipelago/world_atlas.png",
-    "worlds/highland_inland_sea/world_atlas.png",
-):
-    _p = OUT / _img
-    if _p.exists():
-        display(IPyImage(filename=str(_p)))
+# ### 13.2) Generált világok, MultiDiffusion mérföldkövek és hidrológiai ellenőrzés (`full-hd v3`)
+#
+# #### `got_continent` — 6 paneles áttekintő (`240×318 km`, `1568×2080 px`)
+# ![got_continent áttekintő](https://raw.githubusercontent.com/Psychol0g1st/generative-networks-project/master/docs/results_v3/got_continent_world.png)
+#
+# #### `got_continent` — MultiDiffusion tisztulási mérföldkövek
+# ![got_continent MultiDiffusion lépések](https://raw.githubusercontent.com/Psychol0g1st/generative-networks-project/master/docs/results_v3/got_continent_diffusion_steps.png)
+#
+# #### `got_continent` — Vízgyűjtők és folyóhálózat (`100%` monoton & óceán-kapcsolat)
+# ![got_continent hidrológia](https://raw.githubusercontent.com/Psychol0g1st/generative-networks-project/master/docs/results_v3/got_continent_hydrology.png)
+#
+# #### `twin_continents` — Fantasy Atlasz (`201×318 km`, `1312×2080 px`)
+# ![twin_continents atlasz](https://raw.githubusercontent.com/Psychol0g1st/generative-networks-project/master/docs/results_v3/twin_continents_atlas.png)
+#
+# #### `archipelago` — Fantasy Atlasz (`181×240 km`, `1184×1568 px`)
+# ![archipelago atlasz](https://raw.githubusercontent.com/Psychol0g1st/generative-networks-project/master/docs/results_v3/archipelago_atlas.png)
+#
+# #### `highland_inland_sea` — Fantasy Atlasz (`181×240 km`, `1184×1568 px`)
+# ![highland_inland_sea atlasz](https://raw.githubusercontent.com/Psychol0g1st/generative-networks-project/master/docs/results_v3/highland_inland_sea_atlas.png)
