@@ -79,6 +79,7 @@ python scripts/build_notebook.py --mode full
 - [`notebooks/terrain_world.ipynb`](notebooks/terrain_world.ipynb) — a beadandó, önálló Google Colab notebook
 - [`notebook_src/terrain_world.py`](notebook_src/terrain_world.py) — a notebook `# %%` cellás Python forrása
 - [`scripts/build_notebook.py`](scripts/build_notebook.py) — `.py → .ipynb` konvertáló script
+- [`webapp/`](webapp/) — lokális FastAPI + interaktív webes stúdió (sablonok, kézi rajzvászon, megszakítható élő diffúziós generálás)
 - `course_notebooks/` — órai referencia notebookok (I–VII)
 - `docs/` — tervezési és kutatási jegyzetek:
   - [`docs/01-kurzus-atmenet.md`](docs/01-kurzus-atmenet.md) — kurzusáttekintés és beadási követelmények

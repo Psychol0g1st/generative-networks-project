@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="hu">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Világgenerátor Stúdió — Feltételes DDPM</title>
+  <link rel="stylesheet" href="/static/style.css?v=4" />
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">◈</div>
+      <div>
+        <h1>Világgenerátor Stúdió</h1>
+        <p class="subtitle">Valós terepen tanult U-Net + MultiDiffusion + Fizikai hidrológia</p>
+      </div>
+    </div>
+    <div id="hw-badge" class="hw-badge">Hardver betöltése...</div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <!-- Modell választó -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2>1. Modell</h2>
+          <button id="refresh-models-btn" class="btn btn-ghost btn-xs" type="button"
+            title="models/ mappa újraolvasása">↻ Frissítés</button>
+        </div>
+        <label class="field">
+          <span>Checkpoint (<code>webapp/models/</code>)</span>
+          <select id="model-select"></select>
+        </label>
+        <div id="model-meta" class="meta-pills"></div>
+      </section>
+
+      <!-- Blueprint mód -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2>2. Alaprajz (Blueprint)</h2>
+        </div>
+        <div class="seg-control">
+          <button type="button" class="seg-btn active" data-mode="preset">Sablon (Preset)</button>
+          <button type="button" class="seg-btn" data-mode="canvas">Rajzolt vászon</button>
+        </div>
+
+        <label class="field">
+          <span>Világ sablon</span>
+          <select id="preset-select"></select>
+        </label>
+        <p id="preset-desc" class="hint"></p>
+
+        <div class="row-2">
+          <label class="field">
+            <span>Seed</span>
+            <div class="inline-input">
+              <input id="seed-input" type="number" value="42" min="0" max="999999" />
+              <button id="random-seed-btn" class="btn btn-ghost btn-xs" type="button" title="Véletlen seed">🎲</button>
+            </div>
+          </label>
+          <label class="field">
+            <span>Méret (skála)</span>
+            <select id="scale-select">
+              <option value="0.4" selected>Gyors előnézet (0.4×)</option>
+              <option value="0.65">Közepes (0.65×)</option>
+              <option value="1.0">Teljes felbontás (1.0×)</option>
+              <option value="1.25">Nagy világ (1.25×)</option>
+            </select>
+          </label>
+        </div>
+
+        <div id="canvas-extra-controls" class="hidden">
+          <label class="field">
+            <span>Partvonal csipkézettség: <strong id="val-coast-rough">0.20</strong></span>
+            <input id="coast-rough-input" type="range" min="0" max="0.45" step="0.02" value="0.20" />
+          </label>
+          <button id="load-preset-canvas-btn" class="btn btn-secondary btn-full" type="button">
+            Sablon átmásolása a rajzvászonra
+          </button>
+        </div>
+      </section>
+
+      <!-- Diffúzió paraméterek -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2>3. Diffúzió</h2>
+        </div>
+        <label class="field">
+          <span>DDIM lépések: <strong id="val-steps">30</strong></span>
+          <input id="steps-input" type="range" min="10" max="60" step="5" value="30" />
+        </label>
+        <div class="row-2">
+          <label class="field">
+            <span>Domborzat CFG: <strong id="val-wrel">0.75</strong></span>
+            <input id="wrel-input" type="range" min="0" max="3.0" step="0.05" value="0.75" />
+          </label>
+          <label class="field">
+            <span>Bióm CFG: <strong id="val-wbio">1.00</strong></span>
+            <input id="wbio-input" type="range" min="0" max="3.0" step="0.05" value="1.00" />
+          </label>
+        </div>
+        <label class="check-field">
+          <input id="live-preview-input" type="checkbox" checked />
+          <span>Élő diffúziós lépések megjelenítése</span>
+        </label>
+      </section>
+
+      <!-- Klíma & Domborzat -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2>4. Klíma és hegységek</h2>
+        </div>
+        <div class="row-2">
+          <label class="field">
+            <span>Északi hegység (m): <strong id="val-nridge">1200</strong></span>
+            <input id="nridge-input" type="range" min="0" max="2200" step="50" value="1200" />
+          </label>
+          <label class="field">
+            <span>Déli hegység (m): <strong id="val-sridge">550</strong></span>
+            <input id="sridge-input" type="range" min="0" max="2200" step="50" value="550" />
+          </label>
+        </div>
+        <div class="row-2">
+          <label class="field">
+            <span>Északi hóhatár (m): <strong id="val-nsnow">1050</strong></span>
+            <input id="nsnow-input" type="range" min="0" max="1800" step="50" value="1050" />
+          </label>
+          <label class="field">
+            <span>Déli szárazság: <strong id="val-sarid">0.55</strong></span>
+            <input id="sarid-input" type="range" min="0" max="1.0" step="0.05" value="0.55" />
+          </label>
+        </div>
+        <div class="row-2">
+          <label class="field">
+            <span>Északi zóna határ: <strong id="val-latn">-0.22</strong></span>
+            <input id="latn-input" type="range" min="-0.75" max="0.0" step="0.02" value="-0.22" />
+          </label>
+          <label class="field">
+            <span>Déli zóna határ: <strong id="val-lats">0.32</strong></span>
+            <input id="lats-input" type="range" min="0.0" max="0.75" step="0.02" value="0.32" />
+          </label>
+        </div>
+      </section>
+
+      <!-- Hidrológia -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2>5. Hidrológia</h2>
+        </div>
+        <div class="row-2">
+          <label class="field">
+            <span>Folyó küszöb (km²): <strong id="val-river">85</strong></span>
+            <input id="river-input" type="range" min="15" max="220" step="5" value="85" />
+          </label>
+          <label class="field">
+            <span>Tó mélység (m): <strong id="val-lake">24</strong></span>
+            <input id="lake-input" type="range" min="6" max="60" step="2" value="24" />
+          </label>
+        </div>
+      </section>
+
+      <div class="actions-sticky">
+        <button id="preview-bp-btn" class="btn btn-secondary" type="button">Blueprint előnézet</button>
+        <button id="generate-btn" class="btn btn-primary" type="button">Világ generálása</button>
+        <button id="cancel-btn" class="btn btn-danger hidden" type="button">⏹ Leállítás</button>
+      </div>
+    </aside>
+
+    <section class="workspace">
+      <!-- Rajzvászon szekció (csak rajzolt módban aktív) -->
+      <div id="canvas-card" class="card hidden">
+        <div class="card-head">
+          <div>
+            <h3>Blueprint rajzvászon</h3>
+            <p class="hint">Görgő: zoom · Jobb gomb / Space+húzás / ✋ gomb: mozgatás · Bal gomb: festés</p>
+          </div>
+          <div class="canvas-tools">
+            <div class="zoom-controls">
+              <button id="canvas-zoom-out" class="btn btn-ghost btn-xs" type="button" title="Kicsinyítés">−</button>
+              <span id="canvas-zoom-label" class="zoom-label">100%</span>
+              <button id="canvas-zoom-in" class="btn btn-ghost btn-xs" type="button" title="Nagyítás">+</button>
+              <button id="canvas-zoom-fit" class="btn btn-ghost btn-xs" type="button"
+                title="Vászon illesztése">Illesztés</button>
+            </div>
+            <button id="undo-canvas-btn" class="btn btn-ghost btn-xs" type="button">↶ Vissza</button>
+            <button id="clear-canvas-btn" class="btn btn-ghost btn-xs" type="button">Óceánra törlés</button>
+          </div>
+        </div>
+
+        <div class="brush-bar">
+          <button type="button" class="brush-btn active" data-tool="brush" data-color="#4c8c4a">
+            <span class="swatch" style="background:#4c8c4a"></span>Síkság
+          </button>
+          <button type="button" class="brush-btn" data-tool="brush" data-color="#c49b52">
+            <span class="swatch" style="background:#c49b52"></span>Dombság
+          </button>
+          <button type="button" class="brush-btn" data-tool="brush" data-color="#8e4b2b">
+            <span class="swatch" style="background:#8e4b2b"></span>Hegylánc
+          </button>
+          <button type="button" class="brush-btn" data-tool="brush" data-color="#eef4fa">
+            <span class="swatch" style="background:#eef4fa"></span>Magashegység
+          </button>
+          <button type="button" class="brush-btn" data-tool="brush" data-color="#123552">
+            <span class="swatch" style="background:#123552"></span>Óceán / Radír
+          </button>
+          <button type="button" class="brush-btn" id="pan-tool-btn" data-tool="pan"
+            title="Vászon mozgatása bal gombbal">
+            ✋ Mozgatás
+          </button>
+          <label class="brush-size">
+            <span>Ecset: <strong id="val-brush">24</strong> px</span>
+            <input id="brush-size-input" type="range" min="4" max="70" step="2" value="24" />
+          </label>
+        </div>
+
+        <div id="canvas-viewport" class="panzoom-viewport canvas-viewport">
+          <div id="canvas-stage" class="panzoom-stage">
+            <canvas id="bp-canvas" width="512" height="384"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Nézőke és kimenetek -->
+      <div class="card viewer-card">
+        <div class="card-head viewer-head">
+          <div class="tabs" id="view-tabs">
+            <button type="button" class="tab active" data-view="atlas">Atlasz</button>
+            <button type="button" class="tab" data-view="shaded">Domborzat + Folyók</button>
+            <button type="button" class="tab" data-view="biome">Bióm</button>
+            <button type="button" class="tab" data-view="hillshade">Hillshade</button>
+            <button type="button" class="tab" data-view="hydrology">Vízgyűjtők</button>
+            <button type="button" class="tab" data-view="blueprint">Blueprint</button>
+          </div>
+          <div class="viewer-right-tools">
+            <div class="zoom-controls" id="viewer-zoom-controls">
+              <button id="viewer-zoom-out" class="btn btn-ghost btn-xs" type="button" title="Kicsinyítés">−</button>
+              <span id="viewer-zoom-label" class="zoom-label">100%</span>
+              <button id="viewer-zoom-in" class="btn btn-ghost btn-xs" type="button" title="Nagyítás">+</button>
+              <button id="viewer-zoom-fit" class="btn btn-ghost btn-xs" type="button"
+                title="Kép illesztése">Illesztés</button>
+              <button id="viewer-zoom-100" class="btn btn-ghost btn-xs" type="button"
+                title="Eredeti méret (1:1)">1:1</button>
+            </div>
+            <div id="download-bar" class="download-bar hidden">
+              <a id="dl-heightmap" class="btn btn-ghost btn-xs" download>⬇ 16-bit Heightmap</a>
+              <a id="dl-atlas" class="btn btn-ghost btn-xs" download>⬇ Atlasz PNG</a>
+              <a id="dl-meta" class="btn btn-ghost btn-xs" download>⬇ Meta JSON</a>
+            </div>
+          </div>
+        </div>
+
+        <div id="status-bar" class="status-bar hidden">
+          <div class="status-top">
+            <div class="status-left">
+              <span class="spinner"></span>
+              <span id="status-text">Generálás folyamatban...</span>
+            </div>
+            <div id="status-meta" class="status-meta"></div>
+          </div>
+          <div id="progress-track" class="progress-track hidden">
+            <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div id="viewer-viewport" class="panzoom-viewport stage">
+          <div id="empty-state" class="empty-state">
+            <div class="empty-icon">🗺</div>
+            <h3>Készen áll a világépítésre</h3>
+            <p>Válassz modellt bal oldalon, állítsd be a paramétereket (vagy válts <strong>Rajzolt vászon</strong>
+              módra), majd kattints a <strong>Blueprint előnézet</strong> vagy <strong>Világ generálása</strong> gombra.
+            </p>
+            <p class="hint">A megjelenített képekben szabadon zoomolhatsz görgővel és mozgathatod őket húzással.</p>
+          </div>
+          <div id="viewer-stage" class="panzoom-stage hidden">
+            <img id="result-image" class="result-image" alt="Generált világtérkép" draggable="false" />
+          </div>
+          <div id="live-pill" class="live-pill hidden"></div>
+        </div>
+      </div>
+
+      <!-- Statisztika -->
+      <div id="stats-card" class="card hidden">
+        <div class="card-head">
+          <h3>Világ statisztika</h3>
+          <span id="stats-time" class="hint"></span>
+        </div>
+        <div id="stats-grid" class="stats-grid"></div>
+        <div id="biome-bars" class="biome-bars"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js?v=4"></script>
+</body>
+
+</html>
