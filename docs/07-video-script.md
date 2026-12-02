@@ -45,7 +45,7 @@ A rendszer alapja egy feltételes U-Net diffúziós modell, amely fokozatos zaje
 ### 4. Irányítás és kiértékelés (1:00–1:22)
 > *Képernyő: `cfg_sweep.png`, `generated_samples.png`, majd a kiértékelési metrikák (`psd.png`, bióm-táblázat, NN-távolság).*
 
-Az irányíthatóságot classifier-free guidance segítségével valósítottam meg, amivel szabályozható a feltételek erőssége. A kiértékelés során igazoltam, hogy a generált tájak követik a földrajzi szabályokat – például a hó a hideg, magas régiókba kerül –, spektrális szerkezetük illeszkedik a valós adatokéhoz, és a modell másolás nélkül hoz létre új mintákat.
+Az irányíthatóságot classifier-free guidance segítségével valósítottam meg, amivel szabályozható a feltételek erőssége. A kiértékelés során igazoltam, hogy a generált tájak követik a földrajzi szabályokat – például a hó a hideg, magas régiókba kerül –, spektrális szerkezetük illeszkedik a valós adatokéhoz, és a modell képes új mintákat alkotni.
 
 ---
 
